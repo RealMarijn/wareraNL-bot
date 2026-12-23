@@ -1041,7 +1041,9 @@ CREATE TABLE IF NOT EXISTS extension_sessions (
     last_used_at        TEXT NOT NULL,
     expires_at          TEXT NOT NULL,      -- sliding expiry, extended on every successful refresh
     revoked             INTEGER NOT NULL DEFAULT 0,
-    user_agent          TEXT                -- best-effort device label for admin visibility
+    user_agent          TEXT,               -- best-effort device label for admin visibility
+    access_grant        TEXT                -- allowlist entry that admitted this login: "user",
+                                             -- "role:<id>" or "guild:<id>" (re-checked on refresh)
 );
 CREATE INDEX IF NOT EXISTS idx_extension_sessions_user ON extension_sessions(user_id);
 

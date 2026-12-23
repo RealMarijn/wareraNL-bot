@@ -220,6 +220,10 @@ class DatabaseBase:
             # token within the grace window be re-answered with the same pair instead of
             # having its whole session revoked (see rotate_extension_session).
             ("extension_sessions", "grace_refresh_secret TEXT"),
+            # extension_sessions — which allowlist entry admitted the login ("user",
+            # "role:<id>", "guild:<id>"), so a refresh re-checks that same entry instead of
+            # only the user-id lines (which wrongly revoked every role/guild-based user).
+            ("extension_sessions", "access_grant TEXT"),
         ]
         # Skip columns that already exist instead of unconditionally firing
         # every ALTER TABLE and catching the "duplicate column" error: on a

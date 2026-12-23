@@ -20,6 +20,7 @@ class ExtensionSessionRow(TypedDict):
     expires_at: str
     revoked: int
     user_agent: Optional[str]
+    access_grant: Optional[str]
 
 
 class ExtensionAuthMixin:
@@ -36,15 +37,17 @@ class ExtensionAuthMixin:
         created_at: str,
         expires_at: str,
         user_agent: str | None = None,
+        access_grant: str | None = None,
     ) -> None:
         await self._conn.execute(
             """
             INSERT INTO extension_sessions(
                 id, user_id, username, refresh_token_hash,
-                created_at, last_used_at, expires_at, revoked, user_agent
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)
+                created_at, last_used_at, expires_at, revoked, user_agent, access_grant
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
             """,
-            (session_id, user_id, username, refresh_token_hash, created_at, created_at, expires_at, user_agent),
+            (session_id, user_id, username, refresh_token_hash, created_at, created_at, expires_at,
+             user_agent, access_grant),
         )
         await self._conn.commit()
 
@@ -53,7 +56,7 @@ class ExtensionAuthMixin:
             """
             SELECT id, user_id, username, refresh_token_hash, prev_token_hash,
                    prev_token_expires_at, created_at, last_used_at, expires_at,
-                   revoked, user_agent, grace_refresh_secret
+                   revoked, user_agent, grace_refresh_secret, access_grant
             FROM extension_sessions WHERE id = ?
             """,
             (session_id,),
@@ -65,7 +68,7 @@ class ExtensionAuthMixin:
             id=row[0], user_id=row[1], username=row[2], refresh_token_hash=row[3],
             prev_token_hash=row[4], prev_token_expires_at=row[5], created_at=row[6],
             last_used_at=row[7], expires_at=row[8], revoked=row[9], user_agent=row[10],
-            grace_refresh_secret=row[11],
+            grace_refresh_secret=row[11], access_grant=row[12],
         )
 
     async def rotate_extension_session(
